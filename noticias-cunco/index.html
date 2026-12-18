@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#073b3d"><title>Noticias Cunco Studio</title>
+<style>
+:root{--ink:#073b3d;--lake:#287e86;--cream:#fff4d6;--gold:#f4c76a;--forest:#315d36;--paper:#f5f7f4}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:#173536;font-family:Inter,system-ui,-apple-system,sans-serif}
+header{background:var(--ink);color:white;padding:18px 16px 22px;border-bottom:5px solid var(--gold)}
+.head{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px}.mark{width:58px;height:58px;border:2px solid var(--cream);border-radius:50%;display:grid;place-items:center;color:var(--cream);font-weight:900;font-size:11px;text-align:center;line-height:1.05;flex-shrink:0}.brand{font-weight:900;letter-spacing:.06em;font-size:20px}.sub{font-size:11px;letter-spacing:.16em;color:#d9e6dd;margin-top:3px}
+main{max-width:1100px;margin:20px auto;padding:0 14px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);gap:18px}
+.panel{background:white;border:1px solid #dce6df;border-radius:18px;padding:17px;box-shadow:0 5px 18px #123a3510}.panel h2{margin:0 0 14px;font-size:17px;color:var(--ink)}
+.tabs{display:flex;background:#edf3ef;padding:4px;border-radius:12px;gap:4px;margin-bottom:16px}.tabs button{flex:1;border:0;border-radius:9px;padding:11px 7px;background:transparent;color:var(--ink);font-weight:800}.tabs button.active{background:var(--ink);color:white}
+label{display:block;font-size:12px;font-weight:800;color:#42605b;margin:13px 0 6px}input,textarea,select{width:100%;border:1px solid #cbd9d1;border-radius:10px;padding:11px;font:inherit;background:#fff;color:#183b39}textarea{min-height:82px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.upload{border:1.5px dashed #9db9aa;border-radius:12px;padding:14px;text-align:center;background:#f8fbf8;font-size:13px;color:#58716b}
+button{cursor:pointer}.primary{width:100%;border:0;border-radius:11px;padding:13px;background:var(--ink);color:white;font-weight:850;margin-top:14px}.secondary{border:1px solid #b7cbc0;background:white;color:var(--ink);padding:10px;border-radius:10px;font-weight:750}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.previewWrap{background:#eaf0eb;border-radius:14px;padding:12px}.preview{position:relative;aspect-ratio:4/5;width:100%;max-height:650px;background:var(--ink);overflow:hidden;border-radius:8px;color:white;display:flex;flex-direction:column;justify-content:flex-end}
+.preview img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}.shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 24%,#001e20aa 55%,#002d30 100%)}.tag{position:absolute;top:15px;left:15px;background:var(--gold);color:var(--ink);padding:7px 10px;font-size:10px;font-weight:950;letter-spacing:.12em}.copy{position:relative;padding:22px 18px 18px}.headline{font-size:clamp(24px,4vw,42px);font-weight:950;line-height:.98;text-transform:uppercase;overflow-wrap:anywhere}.deck{font-size:14px;line-height:1.35;margin-top:10px;color:#f4f6ef}.foot{display:flex;align-items:center;gap:9px;border-top:1px solid #ffffff55;padding-top:12px;margin-top:15px;font-size:10px;letter-spacing:.1em;font-weight:850}.mini{width:34px;height:34px;border:1.5px solid var(--cream);border-radius:50%;display:grid;place-items:center;color:var(--cream);font-size:7px;text-align:center}
+.hint{font-size:12px;color:#657c74;line-height:1.45;margin-top:10px}.hidden{display:none!important}
+@media(max-width:800px){main{grid-template-columns:1fr}.preview{max-height:none}.brand{font-size:17px}}
+</style></head>
+<body>
+<header><div class="head"><div class="mark">NOTICIAS<br>CUNCO</div><div><div class="brand">NOTICIAS CUNCO</div><div class="sub">STUDIO · GENERADOR DE GRÁFICAS</div></div></div></header>
+<main>
+<section class="panel">
+<h2>Crear publicación</h2>
+<div class="tabs"><button id="photoTab" class="active" type="button">Con fotografía</button><button id="aiTab" type="button">Idea con IA</button></div>
+<div id="photoMode">
+<label>Fotografía de la noticia</label><div class="upload"><input id="photo" type="file" accept="image/*"><div class="hint">Sube una fotografía real desde tu teléfono.</div></div>
+</div>
+<div id="aiMode" class="hidden">
+<label>Descripción visual para la imagen</label><textarea id="visual" placeholder="Ej.: paisaje de Cunco al atardecer, vista amplia del volcán y el lago..."></textarea>
+<div class="hint">Esta versión prepara un prompt para generar una imagen conceptual con IA. No se presentará como fotografía documental.</div>
+<button class="secondary" id="copyPrompt" type="button">Copiar prompt para IA</button>
+</div>
+<label>Tipo de noticia</label><select id="category"><option>ÚLTIMA HORA</option><option>EMERGENCIA</option><option>COMUNIDAD</option><option>ACTUALIDAD</option><option>DEPORTES</option><option>INFORMACIÓN MUNICIPAL</option></select>
+<label>Titular</label><textarea id="headlineInput" maxlength="115" placeholder="Escribe el titular principal...">INFORMACIÓN DE CUNCO Y SUS ALREDEDORES</textarea>
+<label>Bajada</label><textarea id="deckInput" maxlength="220" placeholder="Agrega contexto breve y claro...">Noticias locales, información y actualidad de nuestra comuna.</textarea>
+<div class="row"><div><label>Formato</label><select id="format"><option value="4/5">Instagram / Facebook 4:5</option><option value="1/1">Cuadrado 1:1</option><option value="9/16">Historia 9:16</option></select></div><div><label>Firma</label><select id="signature"><option>NOTICIAS CUNCO</option><option>INFORMACIÓN LOCAL</option></select></div></div>
+<button class="primary" id="refresh" type="button">Actualizar gráfica</button>
+<div class="hint">La vista previa se actualiza mientras escribes. Puedes descargar la gráfica en PNG.</div>
+</section>
+<section class="panel">
+<h2>Vista previa</h2>
+<div class="previewWrap"><div class="preview" id="canvasPreview"><img id="previewImage" class="hidden" alt=""><div class="shade"></div><div class="tag" id="tag">ÚLTIMA HORA</div><div class="copy"><div class="headline" id="headline">INFORMACIÓN DE CUNCO Y SUS ALREDEDORES</div><div class="deck" id="deck">Noticias locales, información y actualidad de nuestra comuna.</div><div class="foot"><div class="mini">NOTICIAS<br>CUNCO</div><span id="signatureText">NOTICIAS CUNCO · ARAUCANÍA</span></div></div></div></div>
+<div class="actions"><button class="secondary" id="download" type="button">Descargar PNG</button><button class="secondary" id="copyText" type="button">Copiar texto</button></div>
+<p class="hint">La gráfica usa la paleta del logo: verde petróleo, crema, amarillo y azul lago. El sello tipográfico es provisional; agrega el archivo PNG original del logo para incorporarlo sin alterar su diseño.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let mode='photo',photoUrl='';
+function setMode(m){mode=m;$('photoTab').classList.toggle('active',m==='photo');$('aiTab').classList.toggle('active',m==='ai');$('photoMode').classList.toggle('hidden',m!=='photo');$('aiMode').classList.toggle('hidden',m!=='ai')}
+$('photoTab').onclick=()=>setMode('photo');$('aiTab').onclick=()=>setMode('ai');
+function update(){ $('tag').textContent=$('category').value;$('headline').textContent=$('headlineInput').value||'NOTICIAS CUNCO';$('deck').textContent=$('deckInput').value;$('signatureText').textContent=$('signature').value+' · ARAUCANÍA';$('canvasPreview').style.aspectRatio=$('format').value;if(photoUrl&&mode==='photo'){$('previewImage').src=photoUrl;$('previewImage').classList.remove('hidden')}else{$('previewImage').classList.add('hidden')}}
+['category','headlineInput','deckInput','format','signature'].forEach(id=>$(id).addEventListener('input',update));$('refresh').onclick=update;
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);update()};
+function promptText(){return 'Crea una imagen editorial conceptual para una publicación de Noticias Cunco, medio local de Cunco, Región de La Araucanía, Chile. Estilo periodístico sobrio y profesional, paleta verde petróleo, crema, amarillo cálido y azul lago. Imagen visual: '+$('visual').value+'. No incluir texto, titulares, logos ni marcas de agua. Debe entenderse como ilustración conceptual y no como fotografía documental de un hecho real.'}
+$('copyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText(promptText());$('copyPrompt').textContent='Prompt copiado'}catch(e){alert(promptText())}};
+function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+$('download').onclick=async()=>{const p=$('canvasPreview'),w=1080,ratio=$('format').value.split('/').map(Number),h=Math.round(w*ratio[1]/ratio[0]),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#073b3d';x.fillRect(0,0,w,h);
+if(mode==='photo'&&photoUrl){const img=new Image();img.src=photoUrl;await img.decode();const scale=Math.max(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;x.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih)}
+const g=x.createLinearGradient(0,h*.28,0,h);g.addColorStop(0,'rgba(0,25,26,0)');g.addColorStop(.48,'rgba(0,25,26,.55)');g.addColorStop(1,'#073b3d');x.fillStyle=g;x.fillRect(0,0,w,h);
+x.fillStyle='#f4c76a';x.fillRect(65,65,290,58);x.fillStyle='#073b3d';x.font='900 27px Arial';x.fillText($('category').value,85,103);
+const title=$('headlineInput').value.toUpperCase();let lines=[],words=title.split(/\s+/),line='';x.font='900 76px Arial';for(const word of words){const t=line?line+' '+word:word;if(x.measureText(t).width>950&&line){lines.push(line);line=word}else line=t}if(line)lines.push(line);let yy=h*.68-(lines.length-1)*84; x.fillStyle='white';lines.forEach(l=>{x.fillText(l,65,yy);yy+=84});
+x.font='34px Arial';x.fillStyle='#f4f6ef';const deck=$('deckInput').value;let dline='';for(const word of deck.split(/\s+/)){const t=dline?dline+' '+word:word;if(x.measureText(t).width>940){x.fillText(dline,65,yy+24);yy+=44;dline=word}else dline=t}if(dline)x.fillText(dline,65,yy+24);
+x.strokeStyle='#ffffff88';x.beginPath();x.moveTo(65,h-145);x.lineTo(w-65,h-145);x.stroke();x.fillStyle='#fff4d6';x.font='900 30px Arial';x.fillText('NOTICIAS CUNCO · ARAUCANÍA',65,h-90);
+const a=document.createElement('a');a.download='noticias-cunco-grafica.png';a.href=c.toDataURL('image/png');a.click()};
+$('copyText').onclick=async()=>{const t=$('headlineInput').value+'\n\n'+$('deckInput').value+'\n\nNoticias Cunco';try{await navigator.clipboard.writeText(t);$('copyText').textContent='Texto copiado'}catch(e){alert(t)}};
+update();
+</script></body></html>
