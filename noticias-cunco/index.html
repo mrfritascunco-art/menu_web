@@ -26,7 +26,7 @@ button{cursor:pointer}.primary{width:100%;border:0;border-radius:11px;padding:13
 <h2>Crear publicación</h2>
 <div class="hint" style="margin:0 0 14px">Editor manual de publicaciones · Noticias Cunco</div>
 <div id="photoMode">
-<label>Fotografía de la noticia</label><div class="upload"><input id="photo" type="file" accept="image/*"><div class="hint">Sube una fotografía real desde tu teléfono.</div></div>
+<label>Fotografía propia (opcional)</label><div class="upload"><input id="photo" type="file" accept="image/*"><div class="hint">Si no subes una fotografía, se usará automáticamente la ilustración del tipo de emergencia seleccionado.</div><button class="secondary" id="useIllustration" type="button" style="margin-top:10px">Volver a ilustración predeterminada</button></div>
 </div>
 <div id="aiMode" class="hidden">
 <label>Descripción visual para la imagen</label><textarea id="visual" placeholder="Ej.: paisaje de Cunco al atardecer, vista amplia del volcán y el lago..."></textarea>
@@ -49,9 +49,21 @@ button{cursor:pointer}.primary{width:100%;border:0;border-radius:11px;padding:13
 </main>
 <script>
 const $=id=>document.getElementById(id);let photoUrl='';
-function update(){ $('tag').textContent=$('category').value;$('headline').textContent=$('headlineInput').value||'NOTICIAS CUNCO';$('deck').textContent=$('deckInput').value;$('signatureText').textContent=$('signature').value+' · ARAUCANÍA';$('canvasPreview').style.aspectRatio=$('format').value;if(photoUrl){$('previewImage').src=photoUrl;$('previewImage').classList.remove('hidden')}else{$('previewImage').classList.add('hidden')}}
-['category','headlineInput','deckInput','format','signature'].forEach(id=>$(id).addEventListener('input',update));$('refresh').onclick=update;
+const emergencyArt={
+ 'Incendio estructural':'assets/emergencias/incendio-estructural.svg',
+ 'Incendio forestal':'assets/emergencias/incendio-forestal.svg',
+ 'Accidente de tránsito':'assets/emergencias/accidente-transito.svg',
+ 'Rescate de persona':'assets/emergencias/rescate-persona.svg',
+ 'Rescate animal':'assets/emergencias/rescate-animal.svg',
+ 'Emergencia médica':'assets/emergencias/emergencia-medica.svg',
+ 'Materiales peligrosos':'assets/emergencias/materiales-peligrosos.svg',
+ 'Otra emergencia':'assets/emergencias/otra-emergencia.svg'
+};
+function currentArtwork(){return photoUrl||emergencyArt[$('emergencyType').value]||'';}
+function update(){ $('tag').textContent=$('category').value;$('headline').textContent=$('headlineInput').value||'NOTICIAS CUNCO';$('deck').textContent=$('deckInput').value;$('signatureText').textContent=$('signature').value+' · ARAUCANÍA';$('canvasPreview').style.aspectRatio=$('format').value;const art=currentArtwork();if(art){$('previewImage').src=art;$('previewImage').classList.remove('hidden')}else{$('previewImage').classList.add('hidden')}}
+['category','headlineInput','deckInput','format','signature','emergencyType'].forEach(id=>$(id).addEventListener('input',update));$('refresh').onclick=update;
 $('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);update()};
+$('useIllustration').onclick=()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl='';$('photo').value='';update()};
 $('useResult').onclick=()=>{const type=$('emergencyType').value,sector=$('address').value.trim(),institutions=$('institutions').value.trim(),description=$('incident').value.trim();if(!type&&!sector&&!description){alert('Completa primero los antecedentes de la emergencia.');return}if(type)$('category').value='EMERGENCIA';if(type&&sector)$('headlineInput').value=type.toUpperCase()+' EN '+sector.toUpperCase();else if(type)$('headlineInput').value=type.toUpperCase();$('deckInput').value=description;$('manualNotice').textContent='Datos traspasados. Revisa y edita el titular y la bajada antes de publicar.';update()};
 function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function wrapCanvasText(ctx,text,maxWidth){const words=(text||'').trim().split(/\s+/).filter(Boolean),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines}
@@ -60,7 +72,7 @@ $('download').onclick=async()=>{
  try{
   const w=1080,ratio=$('format').value.split('/').map(Number),h=Math.round(w*ratio[1]/ratio[0]),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#073b3d';x.fillRect(0,0,w,h);
-  if(photoUrl){const img=new Image();img.src=photoUrl;await img.decode();const scale=Math.max(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;x.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih)}
+  const artwork=currentArtwork();if(artwork){const img=new Image();img.src=artwork;await img.decode();const scale=Math.max(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;x.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih)}
   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(3,42,43,.18)');g.addColorStop(.38,'rgba(0,25,26,.18)');g.addColorStop(.66,'rgba(0,25,26,.82)');g.addColorStop(1,'#052f31');x.fillStyle=g;x.fillRect(0,0,w,h);
   x.fillStyle='#f4c76a';x.fillRect(64,64,14,72);x.fillStyle='#f4c76a';x.font='900 27px Arial';x.fillText($('category').value,100,108);
   x.fillStyle='rgba(255,244,214,.8)';x.font='700 22px Arial';x.fillText('CUNCO · REGIÓN DE LA ARAUCANÍA',100,151);
