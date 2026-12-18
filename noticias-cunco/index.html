@@ -52,16 +52,39 @@ const $=id=>document.getElementById(id);let photoUrl='';
 function update(){ $('tag').textContent=$('category').value;$('headline').textContent=$('headlineInput').value||'NOTICIAS CUNCO';$('deck').textContent=$('deckInput').value;$('signatureText').textContent=$('signature').value+' · ARAUCANÍA';$('canvasPreview').style.aspectRatio=$('format').value;if(photoUrl){$('previewImage').src=photoUrl;$('previewImage').classList.remove('hidden')}else{$('previewImage').classList.add('hidden')}}
 ['category','headlineInput','deckInput','format','signature'].forEach(id=>$(id).addEventListener('input',update));$('refresh').onclick=update;
 $('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);update()};
-$('useResult').onclick=()=>{const type=$('emergencyType').value,sector=$('address').value.trim(),institutions=$('institutions').value.trim(),description=$('incident').value.trim();if(!type&&!sector&&!description){alert('Completa primero los antecedentes de la emergencia.');return}if(type)$('category').value='EMERGENCIA';if(type&&sector)$('headlineInput').value=type.toUpperCase()+' EN '+sector.toUpperCase();else if(type)$('headlineInput').value=type.toUpperCase();$('deckInput').value=[description,institutions?'Instituciones: '+institutions:''].filter(Boolean).join(' · ');$('manualNotice').textContent='Datos traspasados. Revisa y edita el titular y la bajada antes de publicar.';update()};
+$('useResult').onclick=()=>{const type=$('emergencyType').value,sector=$('address').value.trim(),institutions=$('institutions').value.trim(),description=$('incident').value.trim();if(!type&&!sector&&!description){alert('Completa primero los antecedentes de la emergencia.');return}if(type)$('category').value='EMERGENCIA';if(type&&sector)$('headlineInput').value=type.toUpperCase()+' EN '+sector.toUpperCase();else if(type)$('headlineInput').value=type.toUpperCase();$('deckInput').value=description;$('manualNotice').textContent='Datos traspasados. Revisa y edita el titular y la bajada antes de publicar.';update()};
 function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-$('download').onclick=async()=>{const w=1080,ratio=$('format').value.split('/').map(Number),h=Math.round(w*ratio[1]/ratio[0]),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#073b3d';x.fillRect(0,0,w,h);
-if(photoUrl){const img=new Image();img.src=photoUrl;await img.decode();const scale=Math.max(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;x.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih)}
-const g=x.createLinearGradient(0,h*.28,0,h);g.addColorStop(0,'rgba(0,25,26,0)');g.addColorStop(.48,'rgba(0,25,26,.55)');g.addColorStop(1,'#073b3d');x.fillStyle=g;x.fillRect(0,0,w,h);
-x.fillStyle='#f4c76a';x.fillRect(65,65,290,58);x.fillStyle='#073b3d';x.font='900 27px Arial';x.fillText($('category').value,85,103);
-const title=$('headlineInput').value.toUpperCase();let lines=[],words=title.split(/\s+/),line='';x.font='900 76px Arial';for(const word of words){const t=line?line+' '+word:word;if(x.measureText(t).width>950&&line){lines.push(line);line=word}else line=t}if(line)lines.push(line);let yy=h*.68-(lines.length-1)*84;x.fillStyle='white';lines.forEach(l=>{x.fillText(l,65,yy);yy+=84});
-x.font='34px Arial';x.fillStyle='#f4f6ef';const deck=$('deckInput').value;let dline='';for(const word of deck.split(/\s+/)){const t=dline?dline+' '+word:word;if(x.measureText(t).width>940){x.fillText(dline,65,yy+24);yy+=44;dline=word}else dline=t}if(dline)x.fillText(dline,65,yy+24);
-x.strokeStyle='#ffffff88';x.beginPath();x.moveTo(65,h-145);x.lineTo(w-65,h-145);x.stroke();x.fillStyle='#fff4d6';x.font='900 30px Arial';x.fillText('NOTICIAS CUNCO · ARAUCANÍA',65,h-90);
-const a=document.createElement('a');a.download='noticias-cunco-grafica.png';a.href=c.toDataURL('image/png');a.click()};
+function wrapCanvasText(ctx,text,maxWidth){const words=(text||'').trim().split(/\s+/).filter(Boolean),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines}
+$('download').onclick=async()=>{
+ const btn=$('download');btn.disabled=true;btn.textContent='Preparando PNG…';
+ try{
+  const w=1080,ratio=$('format').value.split('/').map(Number),h=Math.round(w*ratio[1]/ratio[0]),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  x.fillStyle='#073b3d';x.fillRect(0,0,w,h);
+  if(photoUrl){const img=new Image();img.src=photoUrl;await img.decode();const scale=Math.max(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;x.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih)}
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(3,42,43,.18)');g.addColorStop(.38,'rgba(0,25,26,.18)');g.addColorStop(.66,'rgba(0,25,26,.82)');g.addColorStop(1,'#052f31');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='#f4c76a';x.fillRect(64,64,14,72);x.fillStyle='#f4c76a';x.font='900 27px Arial';x.fillText($('category').value,100,108);
+  x.fillStyle='rgba(255,244,214,.8)';x.font='700 22px Arial';x.fillText('CUNCO · REGIÓN DE LA ARAUCANÍA',100,151);
+  const footerY=h-78,contentBottom=footerY-76,maxWidth=950;
+  let titleSize=h<1200?64:76,titleLines=[];
+  do{x.font='900 '+titleSize+'px Arial';titleLines=wrapCanvasText(x,$('headlineInput').value.toUpperCase(),maxWidth);if(titleLines.length<=4||titleSize<=48)break;titleSize-=4}while(titleSize>=48);
+  const titleLineH=Math.round(titleSize*1.04);
+  x.font='34px Arial';let deckLines=wrapCanvasText(x,$('deckInput').value, maxWidth);if(deckLines.length>4)deckLines=deckLines.slice(0,4);
+  const deckLineH=45,deckHeight=deckLines.length?deckLines.length*deckLineH+18:0;
+  const totalHeight=titleLines.length*titleLineH+22+deckHeight;
+  let y=Math.max(h*.40,contentBottom-totalHeight);
+  x.fillStyle='#fff';x.font='900 '+titleSize+'px Arial';titleLines.forEach(line=>{x.fillText(line,66,y+titleSize);y+=titleLineH});
+  if(deckLines.length){y+=10;x.fillStyle='#f4f6ef';x.font='34px Arial';deckLines.forEach(line=>{x.fillText(line,68,y+31);y+=deckLineH})}
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.beginPath();x.moveTo(66,h-132);x.lineTo(w-66,h-132);x.stroke();
+  x.fillStyle='#fff4d6';x.font='900 29px Arial';x.fillText($('signature').value+' · ARAUCANÍA',66, h-82);
+  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+  if(!blob)throw new Error('No se pudo preparar la imagen. Intenta nuevamente.');
+  const file=new File([blob],'noticias-cunco-grafica.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Gráfica Noticias Cunco'})}
+  else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='noticias-cunco-grafica.png';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+  btn.textContent='PNG listo';
+ }catch(err){if(err&&err.name==='AbortError'){btn.textContent='Descargar PNG'}else{console.error(err);alert('No se pudo descargar la gráfica. Prueba nuevamente o revisa los permisos del navegador.');btn.textContent='Reintentar descarga'}}
+ finally{btn.disabled=false}
+};
 $('copyText').onclick=async()=>{const body=$('manualBody')?.value.trim()||'';const extras=[$('institutions')?.value,$('status')?.value].filter(Boolean).join(' · ');const t=$('headlineInput').value+'\n\n'+$('deckInput').value+(body?'\n\n'+body:'')+(extras?'\n\n'+extras:'')+'\n\nNoticias Cunco';try{await navigator.clipboard.writeText(t);$('copyText').textContent='Texto copiado'}catch(e){alert(t)}};
 update();
 </script></body></html>
