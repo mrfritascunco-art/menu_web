@@ -15,7 +15,7 @@ label{display:block;font-size:12px;font-weight:800;color:#42605b;margin:13px 0 6
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.upload{border:1.5px dashed #9db9aa;border-radius:12px;padding:14px;text-align:center;background:#f8fbf8;font-size:13px;color:#58716b}
 button{cursor:pointer}.primary{width:100%;border:0;border-radius:11px;padding:13px;background:var(--ink);color:white;font-weight:850;margin-top:14px}.secondary{border:1px solid #b7cbc0;background:white;color:var(--ink);padding:10px;border-radius:10px;font-weight:750}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
 .previewWrap{background:#eaf0eb;border-radius:14px;padding:12px}.preview{position:relative;aspect-ratio:4/5;width:100%;max-height:650px;background:var(--ink);overflow:hidden;border-radius:8px;color:white;display:flex;flex-direction:column;justify-content:flex-end}
-.preview img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}.shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 24%,#001e20aa 55%,#002d30 100%)}.tag{position:absolute;top:15px;left:15px;background:var(--gold);color:var(--ink);padding:7px 10px;font-size:10px;font-weight:950;letter-spacing:.12em}.copy{position:relative;padding:22px 18px 18px}.headline{font-size:clamp(24px,4vw,42px);font-weight:950;line-height:.98;text-transform:uppercase;overflow-wrap:anywhere}.deck{font-size:14px;line-height:1.35;margin-top:10px;color:#f4f6ef}.foot{display:flex;align-items:center;gap:9px;border-top:1px solid #ffffff55;padding-top:12px;margin-top:15px;font-size:10px;letter-spacing:.1em;font-weight:850}.mini{width:34px;height:34px;border:1.5px solid var(--cream);border-radius:50%;display:grid;place-items:center;color:var(--cream);font-size:7px;text-align:center}
+.preview img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}.shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 24%,#001e20aa 55%,#002d30 100%)}.tag{position:absolute;top:15px;left:15px;background:var(--gold);color:var(--ink);padding:7px 10px;font-size:10px;font-weight:950;letter-spacing:.12em}.copy{position:relative;padding:22px 18px 18px}.headline{font-size:clamp(24px,4vw,42px);font-weight:950;line-height:.98;text-transform:uppercase;overflow-wrap:anywhere}.deck{font-size:14px;line-height:1.35;margin-top:10px;color:#f4f6ef}.institutionsLine{display:inline-block;margin-top:12px;padding:8px 11px;background:#f4c76a;color:#073b3d;font-size:11px;font-weight:950;letter-spacing:.08em;text-transform:uppercase}.foot{display:flex;align-items:center;gap:9px;border-top:1px solid #ffffff55;padding-top:12px;margin-top:15px;font-size:10px;letter-spacing:.1em;font-weight:850}.mini{width:34px;height:34px;border:1.5px solid var(--cream);border-radius:50%;display:grid;place-items:center;color:var(--cream);font-size:7px;text-align:center}
 .emergencyBox{background:#f3f7f3;border:1px solid #d5e2d8;border-radius:14px;padding:14px;margin:0 0 18px}.emergencyBox h2{margin-bottom:4px}.hint{font-size:12px;color:#657c74;line-height:1.45;margin-top:10px}.hidden{display:none!important}
 @media(max-width:800px){main{grid-template-columns:1fr}.preview{max-height:none}.brand{font-size:17px}}
 </style></head>
@@ -42,7 +42,7 @@ button{cursor:pointer}.primary{width:100%;border:0;border-radius:11px;padding:13
 </section>
 <section class="panel">
 <h2>Vista previa</h2>
-<div class="previewWrap"><div class="preview" id="canvasPreview"><img id="previewImage" class="hidden" alt=""><div class="shade"></div><div class="tag" id="tag">ÚLTIMA HORA</div><div class="copy"><div class="headline" id="headline">INFORMACIÓN DE CUNCO Y SUS ALREDEDORES</div><div class="deck" id="deck">Noticias locales, información y actualidad de nuestra comuna.</div><div class="foot"><div class="mini">NOTICIAS<br>CUNCO</div><span id="signatureText">NOTICIAS CUNCO · ARAUCANÍA</span></div></div></div></div>
+<div class="previewWrap"><div class="preview" id="canvasPreview"><img id="previewImage" class="hidden" alt=""><div class="shade"></div><div class="tag" id="tag">ÚLTIMA HORA</div><div class="copy"><div class="headline" id="headline">INFORMACIÓN DE CUNCO Y SUS ALREDEDORES</div><div class="deck" id="deck">Noticias locales, información y actualidad de nuestra comuna.</div><div class="institutionsLine hidden" id="institutionsLine"></div><div class="foot"><div class="mini">NOTICIAS<br>CUNCO</div><span id="signatureText">NOTICIAS CUNCO · ARAUCANÍA</span></div></div></div></div>
 <div class="actions"><button class="secondary" id="download" type="button">Descargar PNG</button><button class="secondary" id="copyText" type="button">Copiar texto</button></div>
 <p class="hint">La gráfica usa la paleta del logo: verde petróleo, crema, amarillo y azul lago. El sello tipográfico es provisional; agrega el archivo PNG original del logo para incorporarlo sin alterar su diseño.</p>
 </section>
@@ -60,8 +60,17 @@ const emergencyArt={
  'Otra emergencia':'assets/emergencias/otra-emergencia.svg'
 };
 function currentArtwork(){return photoUrl||emergencyArt[$('emergencyType').value]||'';}
-function update(){ $('tag').textContent=$('category').value;$('headline').textContent=$('headlineInput').value||'NOTICIAS CUNCO';$('deck').textContent=$('deckInput').value;$('signatureText').textContent=$('signature').value+' · ARAUCANÍA';$('canvasPreview').style.aspectRatio=$('format').value;const art=currentArtwork();if(art){$('previewImage').src=art;$('previewImage').classList.remove('hidden')}else{$('previewImage').classList.add('hidden')}}
-['category','headlineInput','deckInput','format','signature','emergencyType'].forEach(id=>$(id).addEventListener('input',update));$('refresh').onclick=update;
+function institutionsText(){
+ const raw=$('institutions').value.trim();
+ if(!raw)return '';
+ const names=raw.split(/[,;]+|\\s+\\by\\b\\s+|\\s*&\\s*/i).map(v=>v.trim()).filter(Boolean);
+ const unique=[...new Set(names)];
+ if(!unique.length)return '';
+ const joined=unique.length===1?unique[0]:unique.length===2?unique[0]+' Y '+unique[1]:unique.slice(0,-1).join(', ')+' Y '+unique.at(-1);
+ return joined.toUpperCase()+' AL LUGAR';
+}
+function update(){ $('tag').textContent=$('category').value;$('headline').textContent=$('headlineInput').value||'NOTICIAS CUNCO';$('deck').textContent=$('deckInput').value;const inst=institutionsText();$('institutionsLine').textContent=inst;$('institutionsLine').classList.toggle('hidden',!inst);$('signatureText').textContent=$('signature').value+' · ARAUCANÍA';$('canvasPreview').style.aspectRatio=$('format').value;const art=currentArtwork();if(art){$('previewImage').src=art;$('previewImage').classList.remove('hidden')}else{$('previewImage').classList.add('hidden')}}
+['category','headlineInput','deckInput','format','signature','emergencyType','institutions'].forEach(id=>$(id).addEventListener('input',update));$('refresh').onclick=update;
 $('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);update()};
 $('useIllustration').onclick=()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl='';$('photo').value='';update()};
 $('useResult').onclick=()=>{const type=$('emergencyType').value,sector=$('address').value.trim(),institutions=$('institutions').value.trim(),description=$('incident').value.trim();if(!type&&!sector&&!description){alert('Completa primero los antecedentes de la emergencia.');return}if(type)$('category').value='EMERGENCIA';if(type&&sector)$('headlineInput').value=type.toUpperCase()+' EN '+sector.toUpperCase();else if(type)$('headlineInput').value=type.toUpperCase();$('deckInput').value=description;$('manualNotice').textContent='Datos traspasados. Revisa y edita el titular y la bajada antes de publicar.';update()};
@@ -82,10 +91,12 @@ $('download').onclick=async()=>{
   const titleLineH=Math.round(titleSize*1.04);
   x.font='34px Arial';let deckLines=wrapCanvasText(x,$('deckInput').value, maxWidth);if(deckLines.length>4)deckLines=deckLines.slice(0,4);
   const deckLineH=45,deckHeight=deckLines.length?deckLines.length*deckLineH+18:0;
-  const totalHeight=titleLines.length*titleLineH+22+deckHeight;
+  const instText=institutionsText();x.font='900 27px Arial';const instLines=instText?wrapCanvasText(x,instText,900):[];const instLineH=36,instHeight=instLines.length?instLines.length*instLineH+22:0;
+  const totalHeight=titleLines.length*titleLineH+22+deckHeight+instHeight;
   let y=Math.max(h*.40,contentBottom-totalHeight);
   x.fillStyle='#fff';x.font='900 '+titleSize+'px Arial';titleLines.forEach(line=>{x.fillText(line,66,y+titleSize);y+=titleLineH});
   if(deckLines.length){y+=10;x.fillStyle='#f4f6ef';x.font='34px Arial';deckLines.forEach(line=>{x.fillText(line,68,y+31);y+=deckLineH})}
+  if(instLines.length){y+=8;x.fillStyle='#f4c76a';x.font='900 27px Arial';instLines.forEach(line=>{x.fillText(line,68,y+27);y+=instLineH})}
   x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.beginPath();x.moveTo(66,h-132);x.lineTo(w-66,h-132);x.stroke();
   x.fillStyle='#fff4d6';x.font='900 29px Arial';x.fillText($('signature').value+' · ARAUCANÍA',66, h-82);
   const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
